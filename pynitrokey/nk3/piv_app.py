@@ -74,26 +74,9 @@ class PivApp:
                 continue
             print(r)
 
-            select = [
-                0x00,
-                0xA4,
-                0x04,
-                0x00,
-                0x0C,
-                0xA0,
-                0x00,
-                0x00,
-                0x03,
-                0x08,
-                0x00,
-                0x00,
-                0x10,
-                0x00,
-                0x01,
-                0x00,
-                0x00,
-                0x00,
-            ]
+            aid = bytes.fromhex("A0 00 00 03 08  00 00 10 00  01 00")
+            # Le has to be added manually because the implementation in iso7816_compose is broken
+            select = list(iso7816_compose(cls=0x00, ins=0xA4, p1=0x04, p2=0x00, data=aid)) + [0x00]
             data, sw1, sw2 = connection.transmit(select)
             if sw1 != 0x90 or sw2 != 0x00:
                 continue
