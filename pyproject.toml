@@ -20,7 +20,10 @@ dynamic = ["classifiers"]
 dependencies = [
   "cffi >=1.15, <3",
   "click >=8.2, <9",
-  "cryptography >=43, <53",
+  # cryptography guarantees that a feature from version x will not be removed or changed before
+  # version x + 3, so the upper bound can be updated accordingly after a new release has been
+  # tested, see https://cryptography.io/en/latest/api-stability/
+  "cryptography >=43, <54",
   "fido2 >=2, <3",
   "hidapi >=0.14, <0.15",
   # Limit hidapi on Linux to version using the hidraw backend, see
