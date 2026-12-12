@@ -33,7 +33,7 @@ jobs:
           if [ $PYPROJECT_VERSION == $TAG_VERSION ]; then exit 0; else exit 1; fi
   build-onefile:
     name: Build onefile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
