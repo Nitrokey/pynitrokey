@@ -337,8 +337,12 @@ try:
         default=default_admin_key,
         help="Current admin key.",
     )
-    @click.argument("new-admin-key", type=click.STRING)
-    def change_admin_key(current_admin_key: str, new_admin_key: str) -> None:
+    @click.argument("new-admin-key", type=click.STRING, required=False)
+    def change_admin_key(current_admin_key: str, new_admin_key: Optional[str]) -> None:
+        if new_admin_key is None:
+            new_admin_key = click.prompt(
+                "Enter the new admin key", hide_input=True, confirmation_prompt=True
+            )
         try:
             current_admin_key_bytes = bytearray.fromhex(current_admin_key)
             new_admin_key_bytes = bytearray.fromhex(new_admin_key)
