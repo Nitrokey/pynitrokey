@@ -669,17 +669,19 @@ def delete_key(ctx: Context, key_id: str) -> None:
 
 
 def prompt_mechanisms(type: str) -> list[str]:
-    # We assume that key type X corresponds to the mechanisms starting with X.
-    # This is no longer true for curves, so we have to adapt the type
-    if type == nethsm_sdk.KeyType.CURVE25519.value:
-        type = "EdDSA"
-    elif type.startswith("EC_"):
-        type = "ECDSA"
+    # The mechanisms for a key type share one or more prefixes.  All curves
+    # except for Curve25519 support ECDSA.
+    prefixes = {
+        nethsm_sdk.KeyType.RSA: ("RSA_",),
+        nethsm_sdk.KeyType.CURVE25519: ("EdDSA_",),
+        nethsm_sdk.KeyType.EC_P256K1: ("ECDSA_", "BIP340_"),
+        nethsm_sdk.KeyType.GENERIC: ("AES_",),
+    }.get(nethsm_sdk.KeyType.from_string(type), ("ECDSA_",))
 
     available_mechanisms = []
     print("Supported mechanisms for this key type:")
     for mechanism in nethsm_sdk.KeyMechanism:
-        if mechanism.value.startswith(type):
+        if mechanism.value.startswith(prefixes):
             available_mechanisms.append(mechanism.value)
             print(f"  {mechanism.value}")
 
@@ -1081,7 +1083,7 @@ def set_backup_passphrase(
     if not confirmed:
         raise click.Abort()
 
-    if not current_passphrase:
+    if current_passphrase is None:
         current_passphrase = prompt_str(
             "The current backup passphrase (or an empty string if not set)",
             hide_input=True,
