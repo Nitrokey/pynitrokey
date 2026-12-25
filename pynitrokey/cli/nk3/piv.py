@@ -471,7 +471,7 @@ try:
         except ValueError:
             local_critical("Key is expected to be an hexadecimal string", support_hint=False)
 
-        with open(path, "rb") as key_file:
+        with click.open_file(path, "rb") as key_file:
             private_key, certificate, _ = pkcs12.load_key_and_certificates(
                 key_file.read(), password=None
             )
@@ -858,9 +858,9 @@ try:
             issuer_name.rdns.reverse()
             issuer_name_reversed = issuer_name.rfc4514_string()
 
-            serial_number = bytearray.fromhex(f"{parsed_cert.serial_number:x}")
-            serial_number.reverse()
-            serial_number_reversed = serial_number.hex()
+            serial_number = parsed_cert.serial_number
+            serial_number_len = (serial_number.bit_length() + 7) // 8
+            serial_number_reversed = serial_number.to_bytes(serial_number_len, "little").hex()
 
             subject_key_identifier: Union[None, str]
             try:
